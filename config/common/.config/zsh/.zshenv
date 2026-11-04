@@ -19,6 +19,9 @@ run_cmd() {
     fi
 }
 
-if [ -d "$ZDOTDIR/env" ]; then
-    source "$ZDOTDIR/env/*.zsh"
+if [[ -d "$ZDOTDIR/env" ]]; then
+    for file in "$ZDOTDIR"/env/*.zsh(N); do
+        source "$file"
+    done
 fi
+

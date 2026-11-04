@@ -105,7 +105,7 @@
       ActuateDetents = true;
       TrackpadThreeFingerHorizSwipeGesture = 2;
     };
-    spaces.spans-displays = true;
+    spaces.spans-displays = false;
     SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
     dock = {
       autohide = true;

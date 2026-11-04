@@ -16,5 +16,4 @@ eval "$(zsh-patina activate)"
 # export ZSH_AUTOSUGGEST_STRATEGY=(history)
 # zstyle :compinstall filename "$HOME/.zshrc"
 # autoload -Uz compinit
-# compinit
 # compdef ls=ls

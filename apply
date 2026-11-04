@@ -7,6 +7,9 @@ CURRENT_HOST="$(hostname -s)"
 FAST_MODE=false
 BOOTSTRAP_MODE=false
 UPDATE_SOPS=false
+LAST_FLAKE_UPDATE_FILE="$HOME/.cache/dotfiles-last-flake-update"
+CURRENT_MONTH="$(date +%Y-%m)"
+LAST_UPDATED_MONTH="$(cat "$LAST_FLAKE_UPDATE_FILE" 2>/dev/null || true)"
 
 for argument in "$@"; do
     case "$argument" in
@@ -72,15 +75,33 @@ if [ "$BOOTSTRAP_MODE" = false ] && [ "$UPDATE_SOPS" = true ]; then
     yes | run_cmd sops updatekeys "hosts/roscu/secrets.yaml"
 fi
 
+if [ "$CURRENT_HOST" = "samakro" ]; then
+    echo "Removing .DS_Store files"
+    find . -name ".DS_Store" -type f -delete
+fi
+
 echo "Running gnu stow"
-run_cmd stow --ignore=.DS_Store --verbose=1 -d "config" -t "$HOME" common "$CURRENT_HOST" 2>&1 | tee -a "$STOW_LOG_FILE"
+run_cmd stow --ignore=.DS_Store --ignore=.zcompdump --verbose=1 -d "config" -t "$HOME" common "$CURRENT_HOST" 2>&1 | tee -a "$STOW_LOG_FILE"
 
 echo "Formatting nix files"
 run_cmd alejandra --quiet **/*.nix
 
+echo "Formatting json files"
+for file in config/**/*.json; do
+    run_cmd jq '.' "$file" > "$file.tmp"
+    mv "$file.tmp" "$file"
+done
+
 if [ "$FAST_MODE" = true ]; then
     echo "Skipping flake updates and system derivation switch"
     return
+fi
+
+if [ "$LAST_UPDATED_MONTH" != "$CURRENT_MONTH" ]; then
+    echo "Updating nix flake"
+    nix flake update
+    mkdir -p "$(dirname "$LAST_FLAKE_UPDATE_FILE")"
+    printf '%s\n' "$CURRENT_MONTH" > "$LAST_FLAKE_UPDATE_FILE"
 fi
 
 if [ "$CURRENT_HOST" = "samakro" ]; then

@@ -65,7 +65,7 @@ in {
     autoCmd = [
       {
         event = ["FileType"];
-        pattern = ["nix"];
+        pattern = ["nix" "yaml"];
         callback = {
           __raw = ''
             function()

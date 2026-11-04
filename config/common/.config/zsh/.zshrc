@@ -3,6 +3,7 @@ HISTFILE=~/.histfile
 HISTSIZE=5000
 SAVEHIST=100000
 HISTORY_IGNORE="(ls|cd|pwd|exit|nvim|sudo reboot|history|cd -|cd ..|fg)"
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=3'
 
 if [[ $SHLVL -gt 1 ]]; then
   PROMPT="%F{#de3d35}> %F{#30612f}%n%f%F{#A626A4}@%F{#30612f}%M%f %F{#A626A4}%B%~%b%f %F{#A626A4}%# %F{#383A42}"
@@ -20,7 +21,7 @@ setopt complete_aliases
 bindkey -v
 # Aliases
 alias vim="nvim"
-alias tree="tree -a -C -I '.git|venv|cmake-build-debug|.idea|.DS_Store|__pycache__|.devenv'"
+alias tree="tree -a -C -I '.git|venv|cmake-build-debug|.idea|.DS_Store|__pycache__|.devenv|target'"
 alias git-tree="git log --oneline --graph --color --all --decorate"
 alias git-hash="git rev-parse --short HEAD | tee pbcopy"
 alias dotfiles="cd ~/dotfiles"
@@ -34,7 +35,9 @@ echo -ne "\e[2l\e[5 q"
 # Set fancy <C-z> keybind
 bindkey '^Z' fancy-ctrl-z
 
-if [ -d "$ZDOTDIR/user" ]; then
-    source "$ZDOTDIR/user/*.zsh"
-fi
 
+if [[ -d "$ZDOTDIR/user" ]]; then
+    for file in "$ZDOTDIR"/user/*.zsh(N); do
+        source "$file"
+    done
+fi

@@ -123,9 +123,9 @@ in {
                   minLines = 25;
                 };
 
-                lifetimeElisionHints = {
-                  enable = "skiptrivial";
-                };
+                # lifetimeElisionHints = {
+                #   enable = "skipTrivial";
+                # };
 
                 parameterHints.enable = true;
                 closureReturnTypeHints.enable = "always";

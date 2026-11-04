@@ -14,7 +14,7 @@
         zulu25
       ];
     })
-    # unstable.qbittorrent
+    unstable.qbittorrent
 
     # Cli tools
     pinentry_mac
@@ -31,6 +31,7 @@
     # freecad
     # bambu-studio
     # Raspberry Pi Imager
+    # Calibre
 
     # Installed from app store
     # Affinity Designer
