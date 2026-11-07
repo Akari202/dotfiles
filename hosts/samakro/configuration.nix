@@ -28,7 +28,7 @@
     # keepassxc
     # mullvad-vpn
     # kicad
-    # freecad
+    # freecad (also installed through nix)
     # bambu-studio
     # Raspberry Pi Imager
     # Calibre
@@ -51,6 +51,7 @@
     inputs.nixvim.nixDarwinModules.nixvim
     ../common/configuration.nix
     ./settings.nix
+    ../../modules/freecad.nix
   ];
 
   nixpkgs.config.allowUnfree = true;
