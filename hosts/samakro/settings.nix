@@ -116,7 +116,7 @@
         {app = "/Applications/Nix Apps/Firefox.app/";}
         {app = "/Applications/Nix Apps/PrismLauncher.app/";}
         {app = "/Applications/Nix Apps/kitty.app/";}
-        {app = "/Applications/KeePassXC.app/";}
+        {app = "/Applications/Nix Apps/KeePassXC.app/";}
       ];
     };
   };

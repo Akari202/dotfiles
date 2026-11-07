@@ -3,7 +3,9 @@
   self,
   pkgs,
   ...
-}: {
+}: let
+  localPkgs = import ../../modules/packages {inherit pkgs;};
+in {
   environment.systemPackages = with pkgs; [
     # Graphical applications
     unstable.kitty
@@ -15,6 +17,12 @@
       ];
     })
     unstable.qbittorrent
+    neovide
+    localPkgs.freecad
+    localPkgs.imager
+    localPkgs.keepassxc
+    localPkgs.kicad
+    localPkgs.bambu-studio
 
     # Cli tools
     pinentry_mac
@@ -25,20 +33,15 @@
     zsh-patina
 
     # Installed outside of Nix:
-    # keepassxc
-    # mullvad-vpn
-    # kicad
-    # freecad (also installed through nix)
-    # bambu-studio
-    # Raspberry Pi Imager
     # Calibre
+    # mullvad-vpn
 
     # Installed from app store
     # Affinity Designer
     # Affinity Photo
 
     # Not installed
-    # ghidra-bin
+    # ghidra
     # matlab
     # nerd-fonts.symbols-only
     # (octave.withPackages (octavePkgs:
@@ -51,7 +54,6 @@
     inputs.nixvim.nixDarwinModules.nixvim
     ../common/configuration.nix
     ./settings.nix
-    ../../modules/freecad.nix
   ];
 
   nixpkgs.config.allowUnfree = true;
