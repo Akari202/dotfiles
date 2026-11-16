@@ -9,6 +9,7 @@ in {
   environment.systemPackages = with pkgs; [
     # Graphical applications
     unstable.kitty
+    unstable.ladybird
     mpv
     firefox-bin
     (prismlauncher.override {
@@ -19,6 +20,7 @@ in {
     unstable.qbittorrent
     neovide
     localPkgs.freecad
+    localPkgs.freecad-weekly
     localPkgs.imager
     localPkgs.keepassxc
     localPkgs.kicad
@@ -35,6 +37,7 @@ in {
     # Installed outside of Nix:
     # Calibre
     # mullvad-vpn
+    # steam
 
     # Installed from app store
     # Affinity Designer

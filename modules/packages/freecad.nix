@@ -4,6 +4,7 @@
   fetchurl,
   undmg,
   version ? "26.3rc2",
+  appName ? "FreeCAD-${version}",
   hash ? "sha256-j7rAdV+AkoAiasY9kYIF5I30JNMfRY7eLyyjcmVkA4k=",
 }:
 stdenvNoCC.mkDerivation {
@@ -20,7 +21,7 @@ stdenvNoCC.mkDerivation {
 
   installPhase = ''
     mkdir -p "$out/Applications"
-    cp -R FreeCAD.app "$out/Applications/"
+    cp -R FreeCAD.app "$out/Applications/${appName}.app"
   '';
 
   meta.platforms = ["aarch64-darwin"];
