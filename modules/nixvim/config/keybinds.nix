@@ -58,7 +58,11 @@ in {
       key = "<leader>bd";
       action = ":bp<bar>bd #<CR>";
     }
-
+    {
+      mode = "n";
+      key = "<leader>bn";
+      action = ":bn<CR>";
+    }
     {
       mode = "v";
       key = "<";

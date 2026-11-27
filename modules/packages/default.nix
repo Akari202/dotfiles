@@ -6,9 +6,9 @@
     appName = "FreeCAD";
   };
   freecad-weekly = pkgs.callPackage ../../modules/packages/freecad.nix {
-    version = "weekly-2026.11.11";
+    version = "weekly-2026.11.26";
     appName = "FreeCAD-weekly";
-    hash = "sha256-Mku42FTLGi7aA8d7GTf7i2SfhUIMmTt0tP7MhS7H8dM=";
+    hash = "sha256-hi0z5rI64UPD5w/FwcCWtghqXCeoK3NRXm3RbwWxxSo=";
   };
   imager = pkgs.callPackage ../../modules/packages/imager.nix {};
   keepassxc = pkgs.callPackage ../../modules/packages/keepassxc.nix {};

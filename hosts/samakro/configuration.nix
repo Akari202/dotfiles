@@ -11,7 +11,7 @@ in {
     unstable.kitty
     unstable.ladybird
     mpv
-    firefox-bin
+    firefox-bin-unwrapped
     (prismlauncher.override {
       jdks = [
         zulu25
@@ -59,8 +59,10 @@ in {
     ./settings.nix
   ];
 
-  nixpkgs.config.allowUnfree = true;
-  nixpkgs.config.allowUnsupportedSystem = true;
+  # nixpkgs.config.allowUnfree = true;
+  nixpkgs.config.allowUnfreePackages = [
+    "firefox-bin-unwrapped"
+  ];
   system.configurationRevision = self.rev or self.dirtyRev or null;
   system.stateVersion = 7;
   nix.settings.trusted-users = ["root" "akari"];

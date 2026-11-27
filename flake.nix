@@ -23,66 +23,49 @@
 
   outputs = inputs @ {
     self,
-    nix-darwin,
     nixpkgs,
     ...
-  }: {
-    darwinConfigurations.samakro = nix-darwin.lib.darwinSystem {
+  }: let
+    commonOverlay = final: prev: {
+      unstable = import inputs.nixpkgs-unstable {
+        system = prev.stdenv.hostPlatform.system;
+      };
+
+      rustMonthly = inputs.fenix.packages.${prev.stdenv.hostPlatform.system}.minimal.withComponents [
+        "cargo"
+        "clippy"
+        "rustc"
+        "rustfmt"
+        "rust-src"
+      ];
+
+      rustAnalyzerMonthly =
+        inputs.fenix.packages.${prev.stdenv.hostPlatform.system}.rust-analyzer;
+    };
+
+    overlayModule = {
+      nixpkgs.overlays = [commonOverlay];
+    };
+  in {
+    darwinConfigurations.samakro = inputs.nix-darwin.lib.darwinSystem {
       system = "aarch64-darwin";
       specialArgs = {inherit inputs self;};
       modules = [
         ./hosts/samakro/configuration.nix
-
-        ({pkgs, ...}: {
-          nixpkgs.overlays = [
-            (final: prev: {
-              unstable = import inputs.nixpkgs-unstable {
-                system = prev.stdenv.hostPlatform.system;
-              };
-
-              rustMonthly = inputs.fenix.packages.${prev.stdenv.hostPlatform.system}.minimal.withComponents [
-                "cargo"
-                "clippy"
-                "rustc"
-                "rustfmt"
-                "rust-src"
-              ];
-
-              rustAnalyzerMonthly =
-                inputs.fenix.packages.${prev.stdenv.hostPlatform.system}.rust-analyzer;
-            })
-          ];
-        })
+        overlayModule
       ];
     };
+
     nixosConfigurations.roscu = inputs.nixos-raspberrypi.lib.nixosSystem {
       system = "aarch64-linux";
       specialArgs = {inherit inputs self;};
 
       modules = [
         ./hosts/roscu/configuration.nix
-
-        ({...}: {
-          nixpkgs.overlays = [
-            (final: prev: {
-              unstable = import inputs.nixpkgs-unstable {
-                system = prev.stdenv.hostPlatform.system;
-              };
-              rustMonthly = inputs.fenix.packages.${prev.stdenv.hostPlatform.system}.minimal.withComponents [
-                "cargo"
-                "clippy"
-                "rustc"
-                "rustfmt"
-                "rust-src"
-              ];
-
-              rustAnalyzerMonthly =
-                inputs.fenix.packages.${prev.stdenv.hostPlatform.system}.rust-analyzer;
-            })
-          ];
-        })
+        overlayModule
       ];
     };
+
     packages.aarch64-linux.roscu-sd-image = self.nixosConfigurations.roscu.config.system.build.sdImage;
   };
 }

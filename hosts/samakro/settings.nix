@@ -115,6 +115,7 @@
         {app = "/System/Applications/System Settings.app/";}
         {app = "/Applications/Nix Apps/Firefox.app/";}
         {app = "/Applications/Nix Apps/PrismLauncher.app/";}
+        {app = "/Applications/Nix Apps/FreeCAD.app/";}
         {app = "/Applications/Nix Apps/kitty.app/";}
         {app = "/Applications/Nix Apps/KeePassXC.app/";}
       ];
