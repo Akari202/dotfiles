@@ -1,115 +1,213 @@
 #!/usr/bin/env zsh
 set -euo pipefail
-
 cd "$HOME/dotfiles"
-STOW_LOG_FILE="stow.log"
+
+STOW_LOG_FILE="$PWD/stow.log"
 CURRENT_HOST="$(hostname -s)"
+
 FAST_MODE=false
 BOOTSTRAP_MODE=false
 UPDATE_SOPS=false
+UPDATE_FLAKE=false
+
 LAST_FLAKE_UPDATE_FILE="$HOME/.cache/dotfiles-last-flake-update"
 CURRENT_MONTH="$(date +%Y-%m)"
-LAST_UPDATED_MONTH="$(cat "$LAST_FLAKE_UPDATE_FILE" 2>/dev/null || true)"
-
-for argument in "$@"; do
-    case "$argument" in
-        --fast)
-            FAST_MODE=true
-            ;;
-        --bootstrap)
-            BOOTSTRAP_MODE=true
-            ;;
-        --update-sops)
-            UPDATE_SOPS=true
-            ;;
-        *)
-          echo "Unknown argument: $1"
-          exit 2
-          ;;
-    esac
-done
-
-if [ "$BOOTSTRAP_MODE" = true ]; then
-    source "./config/common/.config/zsh/.zshenv"
+LAST_UPDATED_MONTH=""
+if [[ -r "$LAST_FLAKE_UPDATE_FILE" ]]; then
+  LAST_UPDATED_MONTH="$(cat "$LAST_FLAKE_UPDATE_FILE")"
 fi
 
-if [ "$BOOTSTRAP_MODE" = false ] && [ "$CURRENT_HOST" = "samakro" ]; then
-    if [ ! -f "$HOME/Library/Application Support/sops/age/keys.txt" ]; then
-        echo "Error: Missing master decryption key at ~/Library/Application Support/sops/age/keys.txt"
-        echo "Try running: nix shell nixpkgs#age -c age-keygen -o ~/Library/Application\ Support/sops/age/keys.txt"
-        exit 1
-    fi
+AGE_KEY_FILE="$HOME/Library/Application Support/sops/age/keys.txt"
 
-    decrypt_sops_file() {
-        local filename="$1"
+die() {
+  echo "Error: $*"
+  exit 1
+}
+
+parse_arguments() {
+  for argument in "$@"; do
+    case "$argument" in
+      --fast)
+        FAST_MODE=true
+        ;;
+      --bootstrap)
+        BOOTSTRAP_MODE=true
+        ;;
+      --update-sops)
+        UPDATE_SOPS=true
+        ;;
+      --update-flake)
+        UPDATE_FLAKE=true
+        ;;
+      *)
+        die "Unknown argument: $argument"
+        ;;
+    esac
+  done
+}
+
+validate_host() {
+  case "$CURRENT_HOST" in
+    samakro|roscu)
+      ;;
+    *)
+      die "Unknown host: $CURRENT_HOST"
+      ;;
+  esac
+}
+
+load_bootstrap_environment() {
+  if [[ "$BOOTSTRAP_MODE" == true ]]; then
+    source "./config/common/.config/zsh/.zshenv"
+  fi
+}
+
+ensure_secrets_submodule() {
+  echo "Initializing or updating secrets submodule"
+  git submodule sync --recursive -- "config/secret"
+
+  if ! git submodule update --init --recursive --remote -- "config/secret"; then
+    die "Could not initialize or update secrets submodule"
+  fi
+}
+
+
+check_age_key() {
+  if [[ ! -f "$AGE_KEY_FILE" ]]; then
+    die "Missing SOPS age key at: $AGE_KEY_FILE
+Try: nix shell nixpkgs#age -c age-keygen -o \"$AGE_KEY_FILE\""
+  fi
+}
+
+decrypt_sops_files() {
+    decrypt_file() {
+        local filename="$2"
+        local source_file="config/secret/$1/$filename"
         local output="$HOME/$filename"
+        local temp_file
 
         echo "Decrypting $filename"
         mkdir -p "$(dirname "$output")"
-        run_cmd sops --decrypt "config/secret/$filename" >"$output"
+        temp_file="$(mktemp "${output}.tmp.XXXXXX")"
+
+        if ! run_cmd sops --decrypt "$source_file" > "$temp_file"; then
+            rm -f "$temp_file"
+            echo "Failed to decrypt: $source_file"
+        else
+            chmod 600 "$temp_file"
+            mv -f "$temp_file" "$output"
+        fi
     }
 
     echo "Decrypting sops files"
-    # sops encrypt ~/.config/qBittorrent/qBittorrent.ini > .config/qBittorrent/qBittorrent.ini
-    decrypt_sops_file ".config/nix/nix.conf"
-    decrypt_sops_file ".config/qBittorrent/qBittorrent.ini"
-    # decrypt_sops_file "Media/Downloads/Anna.yaml"
-    # decrypt_sops_file ".config/kindle-manager/config.toml"
-    # decrypt_sops_file ".config/anvil.json"
-fi
+    decrypt_file "common" ".config/nix/nix.conf"
+    case "$CURRENT_HOST" in
+        "samakro")
+            decrypt_file "samakro" ".config/qBittorrent/qBittorrent.ini"
+            ;;
+    esac
+}
 
-if [ "$BOOTSTRAP_MODE" = false ] && [ "$UPDATE_SOPS" = true ]; then
-    # nix shell nixpkgs#ssh-to-age -c ssh-to-age -i /etc/ssh/ssh_host_ed25519_key.pub
-    update_sops_file() {
+update_sops_files() {
+    update_file() {
         local filename="$1"
+
         echo "Updating $filename"
-        yes | run_cmd sops updatekeys "config/secret/$filename"
+        run_cmd sops updatekeys --yes "$filename"
     }
 
     echo "Updating sops keys"
-    update_sops_file ".config/nix/nix.conf"
-    update_sops_file ".config/qBittorrent/qBittorrent.ini"
-    update_sops_file "Media/Downloads/Anna.yaml"
-    update_sops_file ".config/kindle-manager/config.toml"
-    update_sops_file ".config/anvil.json"
-    yes | run_cmd sops updatekeys "hosts/roscu/secrets.yaml"
-fi
+    update_file "config/secret/common/.config/nix/nix.conf"
+    update_file "config/secret/samakro/.config/qBittorrent/qBittorrent.ini"
+    update_file "config/secret/samakro/Media/Downloads/Anna.yaml"
+    update_file "config/secret/samakro/.config/kindle-manager/config.toml"
+    update_file "config/secret/samakro/.config/anvil.json"
+    update_file "hosts/roscu/secrets.yaml"
+}
 
-if [ "$CURRENT_HOST" = "samakro" ]; then
-    echo "Removing .DS_Store files"
-    find . -name ".DS_Store" -type f -delete
-fi
+clean_ds_store_files() {
+    if [ "$(uname)" = "Darwin" ]; then
+        echo "Removing .DS_Store files"
+        find . -name ".DS_Store" -type f -delete
+    fi
+}
 
-echo "Running gnu stow"
-run_cmd stow --no-folding --ignore=.DS_Store --ignore=.zcompdump --verbose=1 -d "config" -t "$HOME" common "$CURRENT_HOST" 2>&1 | tee -a "$STOW_LOG_FILE"
+format_files() {
+    echo "Formatting nix files"
+    run_cmd alejandra --quiet **/*.nix
 
-echo "Formatting nix files"
-run_cmd alejandra --quiet **/*.nix
+    echo "Formatting json files"
+    for file in config/**/*.json; do
+        temp_file="$(mktemp "${file}.tmp.XXXXXX")"
+        run_cmd jq '.' "$file" > "$temp_file"
+        mv -f "$temp_file" "$file"
+    done
+}
 
-echo "Formatting json files"
-for file in config/**/*.json; do
-    run_cmd jq '.' "$file" > "$file.tmp"
-    mv "$file.tmp" "$file"
-done
-
-if [ "$FAST_MODE" = true ]; then
-    echo "Skipping flake updates and system derivation switch"
-    return
-fi
-
-if [ "$LAST_UPDATED_MONTH" != "$CURRENT_MONTH" ]; then
+update_flake() {
     echo "Updating nix flake"
     nix flake update
     mkdir -p "$(dirname "$LAST_FLAKE_UPDATE_FILE")"
     printf '%s\n' "$CURRENT_MONTH" > "$LAST_FLAKE_UPDATE_FILE"
+}
+
+update_flake_if_needed() {
+  if [[ "$LAST_UPDATED_MONTH" != "$CURRENT_MONTH" || "$UPDATE_FLAKE" == true ]]; then
+    update_flake
+  fi
+}
+
+stow_config_files() {
+    echo "Running gnu stow"
+    run_cmd stow \
+        --no-folding \
+        --ignore=.DS_Store \
+        --ignore=.zcompdump \
+        --verbose=1 \
+        -d "config" \
+        -t "$HOME" \
+        common \
+        "$CURRENT_HOST" \
+        2>&1 | tee -a "$STOW_LOG_FILE"
+}
+
+
+rebuild_system() {
+    case "$CURRENT_HOST" in
+        roscu)
+            echo "Rebuilding nixos"
+            sudo nixos-rebuild switch --flake ".#${CURRENT_HOST}"
+            ;;
+        samakro)
+            echo "Rebuilding nix darwin"
+            sudo darwin-rebuild switch --flake .#"${CURRENT_HOST}"
+            ;;
+    esac
+}
+
+parse_arguments "$@"
+validate_host
+load_bootstrap_environment
+ensure_secrets_submodule
+
+if [[ "$BOOTSTRAP_MODE" == false && "$CURRENT_HOST" == "samakro" ]]; then
+    check_age_key
+    decrypt_sops_files
 fi
 
-if [ "$CURRENT_HOST" = "samakro" ]; then
-    echo "Rebuilding nix darwin"
-    sudo darwin-rebuild switch --flake .#"${CURRENT_HOST}"
+if [[ "$UPDATE_SOPS" == true ]]; then
+  update_sops_files
 fi
 
-if [ "$CURRENT_HOST" = "roscu" ]; then
-    echo "Rebuilding nixos"
-    sudo nixos-rebuild switch --flake ".#${CURRENT_HOST}"
+clean_ds_store_files
+format_files
+stow_config_files
+
+if [[ "$FAST_MODE" == true ]]; then
+    echo "Fast mode skipping flake update and system rebuild"
+else
+    update_flake_if_needed
+    rebuild_system
 fi
+
+

@@ -26,6 +26,7 @@ alias git-tree="git log --oneline --graph --color --all --decorate"
 alias git-hash="git rev-parse --short HEAD | tee pbcopy"
 alias dotfiles="cd ~/dotfiles"
 alias ls="uutils-ls -A --color=auto --group-directories-first --hyperlink=auto"
+alias conv-nix-hash="nix hash convert --to sri $(pbpaste) | tee >(pbcopy) && echo \"SRI copied to clipboard\""
 # Register vim cursor function
 zle -N zle-keymap-select
 # Register fancy <C-z> function

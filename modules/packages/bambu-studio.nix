@@ -3,9 +3,9 @@
   stdenvNoCC,
   fetchurl,
   undmg,
-  version ? "02.09.01.70",
-  hash ? "sha256-5PQqwVQssQfLIcv5hxfeexfnNb20b9KhgknjCSnjMQ0=",
-  timestamp ? "20261103183404",
+  version ? "02.09.02.62",
+  hash ? "sha256-vNi77EuV5nO62xVt5W/mqdhph0JafPfYmAd3E3OiAhM=",
+  timestamp ? "20261124164959",
 }:
 stdenvNoCC.mkDerivation {
   pname = "bambu-studio";

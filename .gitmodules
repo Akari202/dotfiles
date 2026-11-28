@@ -1,0 +1,4 @@
+[submodule "config/secret"]
+	path = config/secret
+	url = git@github.com:Akari202/dotfiles-secrets.git
+    branch = main
