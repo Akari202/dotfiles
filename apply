@@ -104,6 +104,7 @@ decrypt_sops_files() {
     case "$CURRENT_HOST" in
         "samakro")
             decrypt_file "samakro" ".config/qBittorrent/qBittorrent.ini"
+            decrypt_file "samakro" ".config/aoc-session.txt"
             ;;
     esac
 }
@@ -188,7 +189,10 @@ rebuild_system() {
 parse_arguments "$@"
 validate_host
 load_bootstrap_environment
-ensure_secrets_submodule
+
+if [[ "$FAST_MODE" != true ]]; then
+    ensure_secrets_submodule
+fi
 
 if [[ "$BOOTSTRAP_MODE" == false && "$CURRENT_HOST" == "samakro" ]]; then
     check_age_key

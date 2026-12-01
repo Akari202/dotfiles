@@ -14,7 +14,7 @@
     fenix.url = "github:nix-community/fenix/monthly";
     fenix.inputs.nixpkgs.follows = "nixpkgs";
 
-    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/nixos-26.05";
+    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
     nixos-raspberrypi.inputs.nixpkgs.follows = "nixpkgs";
 
     sops-nix.url = "github:Mic92/sops-nix";

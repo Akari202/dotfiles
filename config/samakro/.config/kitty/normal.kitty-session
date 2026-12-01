@@ -1,0 +1,23 @@
+os_window_state fullscreen
+
+new_tab Dotfiles
+cd ~/dotfiles/
+launch zsh
+
+new_tab Calendar
+cd ~/Code/Calendar/
+launch zsh
+
+new_tab School
+cd ~/Code/Homework/Fall 2026/
+launch zsh
+
+new_tab Project
+cd ~/Code/
+launch zsh
+
+new_tab Advent
+cd ~/Code/advent/
+launch zsh
+
+focus_tab 0

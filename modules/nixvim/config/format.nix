@@ -44,6 +44,7 @@ in {
           "usort"
         ];
         json = ["jq"];
+        awk = ["gawk"];
         lua = ["stylua"];
         c = ["clang-format"];
         cpp = ["clang-format"];
