@@ -152,4 +152,26 @@ in {
       };
     }
   ];
+
+  autoCmd = [
+    {
+      event = "LspAttach";
+      desc = "Set common LSP keymaps";
+      callback = helpers.mkRaw ''
+        function(event)
+          vim.keymap.set("n", "K", vim.lsp.buf.hover, {
+            buffer = event.buf,
+            silent = true,
+            desc = "LSP hover",
+          })
+
+          vim.keymap.set("n", "<leader>a", vim.lsp.buf.code_action, {
+            buffer = event.buf,
+            silent = true,
+            desc = "LSP code action",
+          })
+        end
+      '';
+    }
+  ];
 }

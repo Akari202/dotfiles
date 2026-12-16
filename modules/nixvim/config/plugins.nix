@@ -77,9 +77,9 @@ in {
       nixvimInjections = true;
       highlight.enable = true;
       indent.enable = true;
-      # grammarPackages =
+      grammarPackages = config.plugins.treesitter.package.allGrammars;
       #   if config.akari.extraTools.enable
-      #   then config.plugins.treesitter.package.allGrammars
+      #   then
       #   else
       #     with pkgs.tree-sitter-grammars; [
       #       tree-sitter-nix
@@ -104,8 +104,8 @@ in {
               local opts = { silent = true, buffer = buf }
 
               vim.lsp.inlay_hint.enable(true, { bufnr = buf })
-              vim.keymap.set("n", "K", function() vim.cmd.RustLsp({ "hover", "actions" }) end, opts)
-              vim.keymap.set("n", "<leader>a", function() vim.cmd.RustLsp("codeAction") end, opts)
+              -- vim.keymap.set("n", "K", function() vim.cmd.RustLsp({ "hover", "actions" }) end, opts)
+              -- vim.keymap.set("n", "<leader>a", function() vim.cmd.RustLsp("codeAction") end, opts)
             end
           '';
           default_settings = {

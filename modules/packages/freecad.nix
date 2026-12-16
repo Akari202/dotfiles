@@ -3,9 +3,9 @@
   stdenvNoCC,
   fetchurl,
   undmg,
-  version ? "26.3rc3",
+  version ? "26.3",
   appName ? "FreeCAD-${version}",
-  hash ? "sha256-dj/eY4KIQNKnXeqZq97h2PSHy/FS8zXDSlSxWYGUCvM=",
+  hash ? "sha256-rm5Q6sYegmt760hQL2EvereyjAMGp59ObJYl8Effu0I=",
 }:
 stdenvNoCC.mkDerivation {
   pname = "freecad";

@@ -19,10 +19,16 @@ in {
     ++ lib.optionals config.akari.extraTools.enable [
       clang-tools
       fprettify
+      go
+      (julia-bin.withPackages ["Runic"])
       tex-fmt
+      ocamlformat
+      zig
+      ktlint
       unstable.typstyle
       python3Packages.black
       python3Packages.usort
+      beamMinimalPackages.elixir
     ]
     ++ lib.optionals config.akari.rust.enable [
       rustMonthly
@@ -32,6 +38,15 @@ in {
     enable = true;
     settings = {
       formatters_by_ft = {
+        awk = ["gawk"];
+        c = ["clang-format"];
+        elixir = ["mix"];
+        fortran = ["fprettify"];
+        go = ["gofmt"];
+        julia = ["runic"];
+        kotlin = ["ktlint"];
+        ocaml = ["ocamlformat"];
+        zig = ["zigfmt"];
         toml = ["tombi"];
         html = ["oxfmt"];
         css = ["oxfmt"];
@@ -44,15 +59,15 @@ in {
           "usort"
         ];
         json = ["jq"];
-        awk = ["gawk"];
         lua = ["stylua"];
-        c = ["clang-format"];
         cpp = ["clang-format"];
         tex = ["tex-fmt"];
-        fortran = ["fprettify"];
         nix = ["alejandra"];
         bib = ["tex-fmt"];
         typst = ["typstyle"];
+        eelixir = ["mix"];
+        heex = ["mix"];
+        surface = ["mix"];
         "*" = ["codespell"];
         "_" = ["trim_whitespace"];
       };
@@ -73,6 +88,14 @@ in {
             "--indent-width"
             "2"
             "--wrap-text"
+          ];
+        };
+        runic = {
+          command = "julia";
+          args = [
+            "--startup-file=no"
+            "-e"
+            "using Runic; exit(Runic.main(ARGS))"
           ];
         };
       };

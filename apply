@@ -190,9 +190,9 @@ parse_arguments "$@"
 validate_host
 load_bootstrap_environment
 
-if [[ "$FAST_MODE" != true ]]; then
-    ensure_secrets_submodule
-fi
+# if [[ "$FAST_MODE" != true ]]; then
+#     ensure_secrets_submodule
+# fi
 
 if [[ "$BOOTSTRAP_MODE" == false && "$CURRENT_HOST" == "samakro" ]]; then
     check_age_key
