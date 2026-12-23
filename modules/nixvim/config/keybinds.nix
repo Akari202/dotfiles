@@ -170,6 +170,12 @@ in {
             silent = true,
             desc = "LSP code action",
           })
+
+          vim.keymap.set("n", "gd", vim.lsp.buf.definition, {
+            buffer = event.buf,
+            silent = true,
+            desc = "LSP go to definition",
+          })
         end
       '';
     }

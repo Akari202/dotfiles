@@ -6,9 +6,9 @@
     appName = "FreeCAD";
   };
   freecad-weekly = pkgs.callPackage ../../modules/packages/freecad.nix {
-    version = "weekly-2026.12.09";
+    version = "weekly-2026.12.23";
     appName = "FreeCAD-weekly";
-    hash = "sha256-6H0zRx2QWFYdB+JCz08tQQTTAxi7EL0oeRnszDJcKqk=";
+    hash = "sha256-TvdjevmidSKH3irP2k4+v2a4QRt/UxIw/tNnerHDBdk=";
   };
   imager = pkgs.callPackage ../../modules/packages/imager.nix {};
   kotlin-lsp = pkgs.callPackage ../../modules/packages/kotlin-lsp.nix {};

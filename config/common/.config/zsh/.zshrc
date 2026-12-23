@@ -21,7 +21,7 @@ setopt complete_aliases
 bindkey -v
 # Aliases
 alias vim="nvim"
-alias tree="tree -a -C -I '.git|venv|cmake-build-debug|.idea|.DS_Store|__pycache__|.devenv|target'"
+alias tree="tree -a -C -I '.git|venv|cmake-build-debug|.idea|.DS_Store|__pycache__|.devenv|target|*.FCBak'"
 alias git-tree="git log --oneline --graph --color --all --decorate"
 alias git-hash="git rev-parse --short HEAD | tee pbcopy"
 alias dotfiles="cd ~/dotfiles"

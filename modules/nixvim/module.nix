@@ -31,6 +31,11 @@ in {
       maplocalleader = "\\";
     };
 
+    filetype.extension = {
+      FCMacro = "python";
+      fcmacro = "python";
+    };
+
     opts = {
       number = true;
       relativenumber = true;
